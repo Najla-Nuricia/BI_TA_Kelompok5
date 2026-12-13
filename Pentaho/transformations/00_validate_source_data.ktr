@@ -1,0 +1,271 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<transformation>
+  <info>
+    <name>00_validate_source_data</name>
+    <description>Check duplicate flight records and airport version overlaps before warehouse loading.</description>
+    <extended_description />
+    <trans_version />
+    <trans_type>Normal</trans_type>
+    <directory>/</directory>
+    <parameters>
+
+    </parameters>
+    <log>
+      <trans-log-table>
+        <connection />
+        <schema />
+        <table />
+        <size_limit_lines />
+        <interval />
+        <timeout_days />
+      </trans-log-table>
+      <perf-log-table>
+        <connection />
+        <schema />
+        <table />
+        <interval />
+        <timeout_days />
+      </perf-log-table>
+      <channel-log-table>
+        <connection />
+        <schema />
+        <table />
+        <timeout_days />
+      </channel-log-table>
+      <step-log-table>
+        <connection />
+        <schema />
+        <table />
+        <timeout_days />
+      </step-log-table>
+      <metrics-log-table>
+        <connection />
+        <schema />
+        <table />
+        <timeout_days />
+      </metrics-log-table>
+    </log>
+    <maxdate>
+      <connection />
+      <table />
+      <field />
+      <offset>0</offset>
+      <maxdiff>0</maxdiff>
+    </maxdate>
+    <size_rowset>10000</size_rowset>
+    <sleep_time_empty>50</sleep_time_empty>
+    <sleep_time_full>50</sleep_time_full>
+    <unique_connections>N</unique_connections>
+    <feedback_shown>Y</feedback_shown>
+    <feedback_size>50000</feedback_size>
+    <using_thread_priorities>Y</using_thread_priorities>
+    <shared_objects_file />
+    <capture_step_performance>N</capture_step_performance>
+    <step_performance_capturing_delay>1000</step_performance_capturing_delay>
+    <step_performance_capturing_size_limit>100</step_performance_capturing_size_limit>
+    <dependencies />
+    <partitionschemas />
+    <slaveservers />
+    <clusterschemas />
+    <created_user>-</created_user>
+    <created_date>2026/11/24 12:00:00.000</created_date>
+    <modified_user>-</modified_user>
+    <modified_date>2026/11/24 12:00:00.000</modified_date>
+    <key_for_session_key />
+    <is_key_private>N</is_key_private>
+  </info>
+  <connection>
+    <name>OLTP</name>
+    <server>localhost</server>
+    <type>POSTGRESQL</type>
+    <access>Native</access>
+    <database>airline</database>
+    <port>5432</port>
+    <username>postgres</username>
+    <password>postgres</password>
+    <servername />
+    <data_tablespace />
+    <index_tablespace />
+    <attributes>
+      <attribute>
+        <code>FORCE_IDENTIFIERS_TO_LOWERCASE</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>FORCE_IDENTIFIERS_TO_UPPERCASE</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>IS_CLUSTERED</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>PORT_NUMBER</code>
+        <attribute>5432</attribute>
+      </attribute>
+      <attribute>
+        <code>PRESERVE_RESERVED_WORD_CASE</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>QUOTE_ALL_FIELDS</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>SUPPORTS_BOOLEAN_DATA_TYPE</code>
+        <attribute>Y</attribute>
+      </attribute>
+      <attribute>
+        <code>SUPPORTS_TIMESTAMP_DATA_TYPE</code>
+        <attribute>Y</attribute>
+      </attribute>
+      <attribute>
+        <code>USE_POOLING</code>
+        <attribute>N</attribute>
+      </attribute>
+    </attributes>
+  </connection>
+  <connection>
+    <name>DW</name>
+    <server>localhost</server>
+    <type>POSTGRESQL</type>
+    <access>Native</access>
+    <database>airline</database>
+    <port>5432</port>
+    <username>postgres</username>
+    <password>postgres</password>
+    <servername />
+    <data_tablespace />
+    <index_tablespace />
+    <attributes>
+      <attribute>
+        <code>FORCE_IDENTIFIERS_TO_LOWERCASE</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>FORCE_IDENTIFIERS_TO_UPPERCASE</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>IS_CLUSTERED</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>PORT_NUMBER</code>
+        <attribute>5432</attribute>
+      </attribute>
+      <attribute>
+        <code>PRESERVE_RESERVED_WORD_CASE</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>QUOTE_ALL_FIELDS</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>SUPPORTS_BOOLEAN_DATA_TYPE</code>
+        <attribute>Y</attribute>
+      </attribute>
+      <attribute>
+        <code>SUPPORTS_TIMESTAMP_DATA_TYPE</code>
+        <attribute>Y</attribute>
+      </attribute>
+      <attribute>
+        <code>USE_POOLING</code>
+        <attribute>N</attribute>
+      </attribute>
+    </attributes>
+  </connection>
+  <order>
+    <hop>
+      <from>Find data quality issues</from>
+      <to>Stop on data quality issue</to>
+      <enabled>Y</enabled>
+    </hop>
+  </order>
+  <step>
+    <name>Find data quality issues</name>
+    <type>TableInput</type>
+    <description />
+    <distribute>Y</distribute>
+    <custom_distribution />
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <connection>DW</connection>
+    <sql>WITH countries_clean AS (SELECT DISTINCT country_code, btrim(country_name) AS country_name, continent_code, btrim(continent_name) AS continent_name FROM oltp.countries),
+pilots_clean AS (SELECT DISTINCT pilot_id, btrim(pilot_name) AS pilot_name FROM oltp.pilots),
+passengers_clean AS (SELECT DISTINCT passenger_id, btrim(first_name) AS first_name, btrim(last_name) AS last_name, btrim(gender) AS gender, age, btrim(nationality) AS nationality FROM oltp.passengers),
+flight_statuses_clean AS (SELECT DISTINCT status_id, status_code, btrim(status_name) AS status_name, is_operated, is_cancelled FROM oltp.flight_statuses),
+airports_clean AS (SELECT DISTINCT airport_id, iata_code, btrim(airport_name) AS airport_name, country_code FROM oltp.airports),
+flights_clean AS (SELECT DISTINCT flight_id, passenger_id, flight_date, origin_airport_id, pilot_id, status_id FROM oltp.flights)
+SELECT 'Conflicting or missing countries key' AS issue, COALESCE(country_code::text, '(null)') AS sample_key FROM countries_clean GROUP BY country_code HAVING COUNT(*) &gt; 1 OR country_code IS NULL
+UNION ALL
+SELECT 'Conflicting or missing pilots key' AS issue, COALESCE(pilot_id::text, '(null)') AS sample_key FROM pilots_clean GROUP BY pilot_id HAVING COUNT(*) &gt; 1 OR pilot_id IS NULL
+UNION ALL
+SELECT 'Conflicting or missing passengers key' AS issue, COALESCE(passenger_id::text, '(null)') AS sample_key FROM passengers_clean GROUP BY passenger_id HAVING COUNT(*) &gt; 1 OR passenger_id IS NULL
+UNION ALL
+SELECT 'Conflicting or missing flight_statuses key' AS issue, COALESCE(status_id::text, '(null)') AS sample_key FROM flight_statuses_clean GROUP BY status_id HAVING COUNT(*) &gt; 1 OR status_id IS NULL
+UNION ALL
+SELECT 'Conflicting or missing airports key' AS issue, COALESCE(airport_id::text, '(null)') AS sample_key FROM airports_clean GROUP BY airport_id HAVING COUNT(*) &gt; 1 OR airport_id IS NULL
+UNION ALL
+SELECT 'Conflicting or missing flights key' AS issue, COALESCE(flight_id::text, '(null)') AS sample_key FROM flights_clean GROUP BY flight_id HAVING COUNT(*) &gt; 1 OR flight_id IS NULL
+UNION ALL
+SELECT 'Conflicting status code', COALESCE(status_code::text, '(null)') FROM flight_statuses_clean GROUP BY status_code HAVING COUNT(*) &gt; 1 OR status_code IS NULL
+UNION ALL
+SELECT 'Ambiguous duplicate flight business key', MIN(flight_id)::text FROM flights_clean GROUP BY passenger_id, flight_date, origin_airport_id, pilot_id HAVING COUNT(*) &gt; 1
+UNION ALL
+SELECT 'Missing flight reference/date', f.flight_id::text FROM flights_clean f LEFT JOIN passengers_clean p ON p.passenger_id=f.passenger_id LEFT JOIN airports_clean a ON a.airport_id=f.origin_airport_id LEFT JOIN pilots_clean l ON l.pilot_id=f.pilot_id LEFT JOIN flight_statuses_clean s ON s.status_id=f.status_id WHERE f.flight_date IS NULL OR p.passenger_id IS NULL OR a.airport_id IS NULL OR l.pilot_id IS NULL OR s.status_id IS NULL
+UNION ALL
+SELECT 'Unknown airport country', a.airport_id::text FROM airports_clean a LEFT JOIN countries_clean c ON c.country_code=a.country_code WHERE c.country_code IS NULL
+UNION ALL
+SELECT 'Overlapping airport versions', a.airport_id::text FROM dw.dim_airport a JOIN dw.dim_airport b ON b.airport_id=a.airport_id AND b.airport_key&gt;a.airport_key WHERE a.valid_from&lt;=b.valid_to AND b.valid_from&lt;=a.valid_to</sql>
+    <limit />
+    <lookup />
+    <execute_each_row>N</execute_each_row>
+    <variables_active>Y</variables_active>
+    <lazy_conversion_active>N</lazy_conversion_active>
+    <cluster_schema />
+    <remotesteps>
+      <input />
+      <output />
+    </remotesteps>
+    <GUI>
+      <xloc>250</xloc>
+      <yloc>100</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Stop on data quality issue</name>
+    <type>Abort</type>
+    <description />
+    <distribute>Y</distribute>
+    <custom_distribution />
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <cluster_schema />
+    <remotesteps>
+      <input />
+      <output />
+    </remotesteps>
+    <GUI>
+      <xloc>500</xloc>
+      <yloc>100</yloc>
+      <draw>Y</draw>
+    </GUI>
+    <row_threshold>0</row_threshold>
+    <message>Please resolve the data quality issue before loading the warehouse.</message>
+    <always_log_rows>Y</always_log_rows>
+    <abort_option>ABORT_WITH_ERROR</abort_option>
+    <abort_with_error>Y</abort_with_error>
+  </step>
+  <step_error_handling />
+  <slave-step-copy-partition-distribution />
+  <slave_transformation>N</slave_transformation>
+</transformation>

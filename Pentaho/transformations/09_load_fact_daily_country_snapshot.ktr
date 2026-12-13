@@ -1,0 +1,469 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<transformation>
+  <info>
+    <name>09_load_fact_daily_country_snapshot</name>
+    <description />
+    <extended_description />
+    <trans_version />
+    <trans_type>Normal</trans_type>
+    <directory>/</directory>
+    <parameters>
+
+    </parameters>
+    <log>
+      <trans-log-table>
+        <connection />
+        <schema />
+        <table />
+        <size_limit_lines />
+        <interval />
+        <timeout_days />
+      </trans-log-table>
+      <perf-log-table>
+        <connection />
+        <schema />
+        <table />
+        <interval />
+        <timeout_days />
+      </perf-log-table>
+      <channel-log-table>
+        <connection />
+        <schema />
+        <table />
+        <timeout_days />
+      </channel-log-table>
+      <step-log-table>
+        <connection />
+        <schema />
+        <table />
+        <timeout_days />
+      </step-log-table>
+      <metrics-log-table>
+        <connection />
+        <schema />
+        <table />
+        <timeout_days />
+      </metrics-log-table>
+    </log>
+    <maxdate>
+      <connection />
+      <table />
+      <field />
+      <offset>0</offset>
+      <maxdiff>0</maxdiff>
+    </maxdate>
+    <size_rowset>10000</size_rowset>
+    <sleep_time_empty>50</sleep_time_empty>
+    <sleep_time_full>50</sleep_time_full>
+    <unique_connections>N</unique_connections>
+    <feedback_shown>Y</feedback_shown>
+    <feedback_size>50000</feedback_size>
+    <using_thread_priorities>Y</using_thread_priorities>
+    <shared_objects_file />
+    <capture_step_performance>N</capture_step_performance>
+    <step_performance_capturing_delay>1000</step_performance_capturing_delay>
+    <step_performance_capturing_size_limit>100</step_performance_capturing_size_limit>
+    <dependencies />
+    <partitionschemas />
+    <slaveservers />
+    <clusterschemas />
+    <created_user>-</created_user>
+    <created_date>2026/11/24 12:00:00.000</created_date>
+    <modified_user>-</modified_user>
+    <modified_date>2026/11/24 12:00:00.000</modified_date>
+    <key_for_session_key />
+    <is_key_private>N</is_key_private>
+  </info>
+  <connection>
+    <name>OLTP</name>
+    <server>localhost</server>
+    <type>POSTGRESQL</type>
+    <access>Native</access>
+    <database>airline</database>
+    <port>5432</port>
+    <username>postgres</username>
+    <password>postgres</password>
+    <servername />
+    <data_tablespace />
+    <index_tablespace />
+    <attributes>
+      <attribute>
+        <code>FORCE_IDENTIFIERS_TO_LOWERCASE</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>FORCE_IDENTIFIERS_TO_UPPERCASE</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>IS_CLUSTERED</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>PORT_NUMBER</code>
+        <attribute>5432</attribute>
+      </attribute>
+      <attribute>
+        <code>PRESERVE_RESERVED_WORD_CASE</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>QUOTE_ALL_FIELDS</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>SUPPORTS_BOOLEAN_DATA_TYPE</code>
+        <attribute>Y</attribute>
+      </attribute>
+      <attribute>
+        <code>SUPPORTS_TIMESTAMP_DATA_TYPE</code>
+        <attribute>Y</attribute>
+      </attribute>
+      <attribute>
+        <code>USE_POOLING</code>
+        <attribute>N</attribute>
+      </attribute>
+    </attributes>
+  </connection>
+  <connection>
+    <name>DW</name>
+    <server>localhost</server>
+    <type>POSTGRESQL</type>
+    <access>Native</access>
+    <database>airline</database>
+    <port>5432</port>
+    <username>postgres</username>
+    <password>postgres</password>
+    <servername />
+    <data_tablespace />
+    <index_tablespace />
+    <attributes>
+      <attribute>
+        <code>FORCE_IDENTIFIERS_TO_LOWERCASE</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>FORCE_IDENTIFIERS_TO_UPPERCASE</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>IS_CLUSTERED</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>PORT_NUMBER</code>
+        <attribute>5432</attribute>
+      </attribute>
+      <attribute>
+        <code>PRESERVE_RESERVED_WORD_CASE</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>QUOTE_ALL_FIELDS</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>SUPPORTS_BOOLEAN_DATA_TYPE</code>
+        <attribute>Y</attribute>
+      </attribute>
+      <attribute>
+        <code>SUPPORTS_TIMESTAMP_DATA_TYPE</code>
+        <attribute>Y</attribute>
+      </attribute>
+      <attribute>
+        <code>USE_POOLING</code>
+        <attribute>N</attribute>
+      </attribute>
+    </attributes>
+  </connection>
+  <order>
+    <hop>
+      <from>Read daily grouped totals</from>
+      <to>Validate keys and calculate measures</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Validate keys and calculate measures</from>
+      <to>Sort by business key</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Sort by business key</from>
+      <to>Remove duplicate rows</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Remove duplicate rows</from>
+      <to>Insert or update fact_daily_country_snapshot</to>
+      <enabled>Y</enabled>
+    </hop>
+  </order>
+  <step_error_handling />
+  <slave-step-copy-partition-distribution />
+  <slave_transformation>N</slave_transformation>
+  <step>
+    <name>Read daily grouped totals</name>
+    <type>TableInput</type>
+    <description />
+    <distribute>Y</distribute>
+    <custom_distribution />
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <connection>DW</connection>
+    <sql>SELECT dd.date_key AS snapshot_date_key,
+       dc.country_key,
+       COUNT(f.flight_id)::int AS flight_count,
+       COALESCE(SUM(f.passenger_count), 0)::int AS passenger_count,
+       COALESCE(SUM(f.is_operated), 0)::int AS operated_flights,
+       COALESCE(SUM(f.is_on_time), 0)::int AS on_time_flights,
+       COALESCE(SUM(f.is_delayed), 0)::int AS delayed_flights,
+       COALESCE(SUM(f.is_cancelled), 0)::int AS cancelled_flights
+FROM dw.dim_date dd
+CROSS JOIN dw.dim_country dc
+LEFT JOIN dw.fact_flight f
+       ON f.flight_date_key = dd.date_key
+      AND f.country_key = dc.country_key
+GROUP BY dd.date_key, dc.country_key</sql>
+    <limit />
+    <lookup />
+    <execute_each_row>N</execute_each_row>
+    <variables_active>Y</variables_active>
+    <lazy_conversion_active>N</lazy_conversion_active>
+    <cluster_schema />
+    <remotesteps>
+      <input />
+      <output />
+    </remotesteps>
+    <GUI>
+      <xloc>100</xloc>
+      <yloc>120</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Validate keys and calculate measures</name>
+    <type>ScriptValueMod</type>
+    <description />
+    <distribute>Y</distribute>
+    <custom_distribution />
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <compatible>N</compatible>
+    <optimizationLevel>9</optimizationLevel>
+    <jsScripts>
+      <jsScript>
+        <jsScript_type>0</jsScript_type>
+        <jsScript_name>Transform</jsScript_name>
+        <jsScript_script>if (snapshot_date_key == null) { throw "Missing snapshot_date_key"; } if (country_key == null) { throw "Missing country_key"; } var on_time_rate=Number(operated_flights)===0?0:Math.round(Number(on_time_flights)/Number(operated_flights)*10000)/10000; var cancellation_rate=Number(flight_count)===0?0:Math.round(Number(cancelled_flights)/Number(flight_count)*10000)/10000;</jsScript_script>
+      </jsScript>
+    </jsScripts>
+    <fields>
+      <field>
+        <name>on_time_rate</name>
+        <rename>on_time_rate</rename>
+        <type>Number</type>
+        <length>-1</length>
+        <precision>-1</precision>
+        <replace>N</replace>
+      </field>
+      <field>
+        <name>cancellation_rate</name>
+        <rename>cancellation_rate</rename>
+        <type>Number</type>
+        <length>-1</length>
+        <precision>-1</precision>
+        <replace>N</replace>
+      </field>
+    </fields>
+    <cluster_schema />
+    <remotesteps>
+      <input />
+      <output />
+    </remotesteps>
+    <GUI>
+      <xloc>320</xloc>
+      <yloc>120</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Sort by business key</name>
+    <type>SortRows</type>
+    <description />
+    <distribute>Y</distribute>
+    <custom_distribution />
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <directory>${java.io.tmpdir}</directory>
+    <prefix>sort</prefix>
+    <sort_size>100000</sort_size>
+    <free_memory>25</free_memory>
+    <compress>N</compress>
+    <compress_variable />
+    <unique_rows>N</unique_rows>
+    <fields>
+      <field>
+        <name>snapshot_date_key</name>
+        <ascending>Y</ascending>
+        <case_sensitive>Y</case_sensitive>
+        <collator_enabled>N</collator_enabled>
+        <collator_strength>0</collator_strength>
+        <presorted>N</presorted>
+      </field>
+      <field>
+        <name>country_key</name>
+        <ascending>Y</ascending>
+        <case_sensitive>Y</case_sensitive>
+        <collator_enabled>N</collator_enabled>
+        <collator_strength>0</collator_strength>
+        <presorted>N</presorted>
+      </field>
+    </fields>
+    <cluster_schema />
+    <remotesteps>
+      <input />
+      <output />
+    </remotesteps>
+    <GUI>
+      <xloc>540</xloc>
+      <yloc>120</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Remove duplicate rows</name>
+    <type>Unique</type>
+    <description />
+    <distribute>Y</distribute>
+    <custom_distribution />
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <count_rows>N</count_rows>
+    <count_field />
+    <reject_duplicate_row>N</reject_duplicate_row>
+    <error_description>Duplicate row</error_description>
+    <fields>
+      <field>
+        <name>snapshot_date_key</name>
+        <ignore_case>N</ignore_case>
+      </field>
+      <field>
+        <name>country_key</name>
+        <ignore_case>N</ignore_case>
+      </field>
+    </fields>
+    <cluster_schema />
+    <remotesteps>
+      <input />
+      <output />
+    </remotesteps>
+    <GUI>
+      <xloc>760</xloc>
+      <yloc>120</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Insert or update fact_daily_country_snapshot</name>
+    <type>InsertUpdate</type>
+    <description />
+    <distribute>Y</distribute>
+    <custom_distribution />
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name />
+    </partitioning>
+    <connection>DW</connection>
+    <commit>2000</commit>
+    <update_bypassed>N</update_bypassed>
+    <lookup>
+      <schema>dw</schema>
+      <table>fact_daily_country_snapshot</table>
+      <key>
+        <name>snapshot_date_key</name>
+        <field>snapshot_date_key</field>
+        <condition>=</condition>
+        <name2 />
+      </key>
+      <key>
+        <name>country_key</name>
+        <field>country_key</field>
+        <condition>=</condition>
+        <name2 />
+      </key>
+      <value>
+        <name>snapshot_date_key</name>
+        <rename>snapshot_date_key</rename>
+        <update>N</update>
+      </value>
+      <value>
+        <name>country_key</name>
+        <rename>country_key</rename>
+        <update>N</update>
+      </value>
+      <value>
+        <name>flight_count</name>
+        <rename>flight_count</rename>
+        <update>Y</update>
+      </value>
+      <value>
+        <name>passenger_count</name>
+        <rename>passenger_count</rename>
+        <update>Y</update>
+      </value>
+      <value>
+        <name>operated_flights</name>
+        <rename>operated_flights</rename>
+        <update>Y</update>
+      </value>
+      <value>
+        <name>on_time_flights</name>
+        <rename>on_time_flights</rename>
+        <update>Y</update>
+      </value>
+      <value>
+        <name>delayed_flights</name>
+        <rename>delayed_flights</rename>
+        <update>Y</update>
+      </value>
+      <value>
+        <name>cancelled_flights</name>
+        <rename>cancelled_flights</rename>
+        <update>Y</update>
+      </value>
+      <value>
+        <name>on_time_rate</name>
+        <rename>on_time_rate</rename>
+        <update>Y</update>
+      </value>
+      <value>
+        <name>cancellation_rate</name>
+        <rename>cancellation_rate</rename>
+        <update>Y</update>
+      </value>
+    </lookup>
+    <cluster_schema />
+    <remotesteps>
+      <input />
+      <output />
+    </remotesteps>
+    <GUI>
+      <xloc>980</xloc>
+      <yloc>120</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+</transformation>
