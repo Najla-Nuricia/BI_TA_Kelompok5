@@ -136,7 +136,7 @@ Dashboard Power BI digunakan untuk memantau KPI tersebut, melihat tren penerbang
 
 | Anggota | ETL | Tugas tambahan |
 |---|---|---|
-| Nala | `08_load_fact_flight` | Membuat panduan setup yang seragam, menjalankan job secara keseluruhan, dan merakit file Power BI (.pbix) akhir |
+| Nala | `08_load_fact_flight` | Membuat panduan setup yang seragam, menjalankan job secara keseluruhan|
 | Daud | `09_load_fact_daily_country_snapshot`, `01_load_dim_date` | - |
 | Joni | `06_close_airport_versions`, `07_insert_airport_versions` | - |
 | Rani | `02_load_dim_country`, `04_load_dim_passenger` | - |
@@ -160,3 +160,7 @@ transformations/
   09_load_fact_daily_country_snapshot.ktr
 ```
 
+## Visualisasi power BI
+### KPI Passenger Growth & Total Operated Flights
+![KPI](screenshot/powerBi.png)
+Dashboard Nusantara Air digunakan untuk memantau KPI pertumbuhan penumpang (Passenger Growth) dan jumlah penerbangan selama tahun 2022. Jumlah penerbangan relatif stabil dengan total sekitar 66.000 penerbangan, 66.000 penumpang yang diangkut, dan 9.000 bandara aktif. Pertumbuhan penumpang mengalami fluktuasi, dengan penurunan pada kuartal kedua dan keempat serta peningkatan sekitar 3,5% pada kuartal ketiga. Namun, pertumbuhan tersebut masih belum mencapai target KPI sebesar 10%. Dashboard ini juga menyediakan filter kuartal, jenis kelamin, dan benua untuk mendukung analisis yang lebih spesifik.
