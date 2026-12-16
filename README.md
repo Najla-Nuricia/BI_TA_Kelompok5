@@ -180,3 +180,15 @@ Grafik negara memilih 15 negara dengan catatan terbanyak, lalu mengurutkannya be
 Untuk menelusuri data, buka **Asia → Afghanistan → Bagram Air Base** pada matriks. Jumlah catatannya berturut-turut 20.028, 372, dan 14.
 
 ![Matriks geografi dari benua hingga bandara](screenshot/matriks_geografi.png)
+
+### Halaman 4 — Executive Overview (Ringkasan Operasional Penerbangan)
+
+Pada pengerjaan saya di **Laporan PowerBI 5** di [Link Power BI Orang 5](PowerBI/Orang%205_Helmi.pbix), halaman ini memuat empat kartu indikator utama serta empat visual grafik: grafik garis tren bulanan, grafik donat distribusi status, grafik batang sepuluh negara teratas, dan peta sebaran penerbangan. Filter triwulan (Quarter), jenis kelamin penumpang (gender), dan benua (continent_name) berlaku interaktif untuk seluruh kartu maupun grafik di halaman ini.
+
+Setiap baris data pada tabel fakta merepresentasikan satu catatan penerbangan penumpang sepanjang tahun 2022. Dari total 98.619 catatan yang tercatat, sebanyak 65.677 penerbangan berstatus beroperasi (On Time dan Delayed), sementara sisanya berstatus dibatalkan (Cancelled). Volume operasional bulanan menunjukkan pola fluktuatif dengan puncak tertinggi pada bulan Maret (5.724 penerbangan) dan titik terendah pada bulan Februari (5.069 penerbangan).
+
+Grafik donat merangkum proporsi ketiga status penerbangan dari keseluruhan catatan. Distribusi status terbagi hampir merata antara penerbangan yang dibatalkan (33,40% atau 32.942 catatan), tepat waktu (33,31% atau 32.852 catatan), dan terlambat (33,29% atau 32.825 catatan).
+
+Grafik batang menyaring sepuluh negara dengan volume penerbangan beroperasi terbanyak sekaligus memvisualisasikan sebarannya pada peta global. Amerika Serikat menempati peringkat pertama dengan selisih volume yang sangat dominan (~14.800 penerbangan beroperasi), diikuti oleh Australia (~4.100), Kanada (~3.500), Brasil (~3.000), dan Papua Nugini (~2.800), sementara Indonesia berada pada urutan ketujuh.
+
+![Dashboard Ringkasan Operasional Penerbangan](screenshot/dashboard_ringkasan_operasional_penerbangan.png)
