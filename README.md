@@ -119,6 +119,8 @@ SCD Type 2 digunakan untuk menyimpan riwayat perubahan nama bandara. Versi lama 
 
 ![SCD](screenshot/scd2.png)
 
+Pada [demo SCD bandara](Pentaho/demo_scd/README.md), nama CGK, DPS, JOG, dan SUB berubah mulai 1 Juli 2022. Transformasi 06 menutup empat versi lama per 30 Juni. Transformasi 07 menambah empat versi baru. Jumlah bandara tetap 9.107, sedangkan jumlah baris di `dim_airport` naik menjadi 9.111.
+
 ## Key Performance Indicator (KPI)
 
 | KPI | Target | Periode |
@@ -138,7 +140,7 @@ Dashboard Power BI digunakan untuk memantau KPI tersebut, melihat tren penerbang
 |---|---|---|
 | Nala | `08_load_fact_flight` | Membuat panduan setup yang seragam, menjalankan job secara keseluruhan|
 | Daud | `09_load_fact_daily_country_snapshot`, `01_load_dim_date` | - |
-| Joni | `06_close_airport_versions`, `07_insert_airport_versions` | - |
+| Joni | `06_close_airport_versions`, `07_insert_airport_versions` | Demo SCD dan halaman 2 Power BI (Performa Bandara & Negara) |
 | Rani | `02_load_dim_country`, `04_load_dim_passenger` | - |
 | Helmi | `03_load_dim_pilot`, `05_load_dim_flight_status` | - |
 
@@ -164,3 +166,17 @@ transformations/
 ### KPI Passenger Growth & Total Operated Flights
 ![KPI](screenshot/powerBi.png)
 Dashboard Nusantara Air digunakan untuk memantau KPI pertumbuhan penumpang (Passenger Growth) dan jumlah penerbangan selama tahun 2022. Jumlah penerbangan relatif stabil dengan total sekitar 66.000 penerbangan, 66.000 penumpang yang diangkut, dan 9.000 bandara aktif. Pertumbuhan penumpang mengalami fluktuasi, dengan penurunan pada kuartal kedua dan keempat serta peningkatan sekitar 3,5% pada kuartal ketiga. Namun, pertumbuhan tersebut masih belum mencapai target KPI sebesar 10%. Dashboard ini juga menyediakan filter kuartal, jenis kelamin, dan benua untuk mendukung analisis yang lebih spesifik.
+
+### Halaman 2 — Performa Bandara & Negara
+
+Buka tab **Performa Bandara & Negara** di [laporan Power BI Orang 3](PowerBI/Orang%203_Joni.pbix). Halaman ini memuat dua grafik, matriks geografi, dan tabel rincian bandara. Filter benua, status, dan tahun berlaku untuk keempat visual.
+
+![Dashboard Performa Bandara dan Negara tahun 2022](screenshot/performa_bandara_negara.png)
+
+Setiap baris mewakili satu catatan penerbangan penumpang. Dari 98.619 catatan tahun 2022, Böblingen Flugfeld di Jerman memiliki jumlah terbanyak di antara bandara asal, yaitu 36. Kolom `airport_label` mengelompokkan riwayat nama berdasarkan `airport_id` agar satu bandara hanya muncul sekali dalam peringkat.
+
+Grafik negara memilih 15 negara dengan catatan terbanyak, lalu mengurutkannya berdasarkan persentase tepat waktu. Kolombia berada di urutan pertama (52,4%). Di Indonesia, 810 dari 1.558 catatan penerbangan yang terlaksana berstatus tepat waktu (52,0%). Tingkat pembatalan memakai seluruh catatan sebagai penyebut, termasuk yang batal.
+
+Untuk menelusuri data, buka **Asia → Afghanistan → Bagram Air Base** pada matriks. Jumlah catatannya berturut-turut 20.028, 372, dan 14.
+
+![Matriks geografi dari benua hingga bandara](screenshot/matriks_geografi.png)
